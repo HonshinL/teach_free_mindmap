@@ -1,0 +1,16 @@
+flowchart TB
+    %% 样式定义：区分坐标系转换环节
+    classDef coordChange fill:#e6f7ff,stroke:#1890ff,stroke-width:2px
+    classDef normal fill:#f0f2f5,stroke:#8c8c8c,stroke-width:1px
+
+    %% 核心流程
+    A["传感器原始点云<br/>坐标系：camera_link"]:::normal --> B["滤波分割<br/>坐标系转换：<br/>camera_link→base_link"]:::coordChange
+    B --> C["特征提取<br/>坐标系：base_link"]:::normal
+    C --> D["粗配准（SVD）<br/>坐标系：base_link"]:::normal
+    D --> E["精配准（ICP）<br/>坐标系：base_link"]:::normal
+    E --> F["位姿解算<br/>坐标系：base_link"]:::normal
+    F --> G["精度验证<br/>坐标系：base_link"]:::normal
+    G --> H{"验证通过？"}:::normal
+    H -- 是 --> I["发布实际位姿<br/>坐标系：base_link"]:::normal
+    H -- 否 --> A["传感器原始点云<br/>坐标系：camera_link"]:::normal
+    J["CAD理论模型<br/>预加载至初始位姿<br/>坐标系：base_link"]:::normal -.-> D["粗配准（SVD）<br/>坐标系：base_link"]

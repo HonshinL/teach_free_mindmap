@@ -1,0 +1,21 @@
+flowchart TD
+    subgraph 第一组
+        direction LR
+        A --> B --> C
+    end
+    
+    subgraph 第二组
+        direction LR
+        D --> E --> F
+    end
+    
+    subgraph 第三组
+        direction LR
+        G --> H --> I
+    end
+    
+    %% 正确连接：使用subgraph内部的节点进行连接
+    %% C --> D
+    %% F --> G
+    
+    第一组 --> 第二组--> 第三组

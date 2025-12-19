@@ -1,0 +1,28 @@
+digraph G {
+    rankdir=TD;  // 主图方向：从上到下
+    
+    // 第一组子图
+    subgraph cluster_第一组 {
+        label="第一组";
+        rankdir=TD;  // 子图内部方向：从左到右
+        A -> B -> C;
+    }
+    
+    // 第二组子图
+    subgraph cluster_第二组 {
+        label="第二组";
+        rankdir=LR;  // 子图内部方向：从左到右
+        D -> E -> F;
+    }
+    
+    // 第三组子图
+    subgraph cluster_第三组 {
+        label="第三组";
+        rankdir=LR;  // 子图内部方向：从左到右
+        G -> H -> I;
+    }
+    
+    // 连接子图内的节点
+    // C -> D;
+    // F -> G;
+}

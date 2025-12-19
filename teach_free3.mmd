@@ -1,0 +1,31 @@
+flowchart LR
+    %% 感知层：获取工件实际位姿
+    subgraph 感知层
+        A[3D视觉传感器<br/>发布点云数据] --> A1[点云处理节点<br/>pcl_ros功能包]
+        A1 --> A2[特征提取+CAD配准节点<br/>自定义节点]
+        A2 --> A3[位姿解算节点<br/>发布实际位姿PoseStamped]
+    end
+    
+    %% 规划层：计算偏差+修正轨迹
+    subgraph 规划层
+        B[理论位姿数据源<br/>CAD模型/参数服务器] --> B1[位姿偏差计算节点<br/>自定义节点]
+        A3 --> B1
+        B1 --> B2[输出位姿偏差值<br/>TransformStamped]
+        B2 --> B3[初始轨迹生成节点<br/>MoveIt 2 Planning Component]
+        B[理论位姿数据源] --> B3
+        B3 --> B4[轨迹修正节点<br/>自定义运动适配节点]
+    end
+    
+    %% 控制层：执行修正后轨迹
+    subgraph 控制层
+        B4 --> C1[机器人控制器接口节点<br/>ros2_control功能包]
+        C1 --> C2[焊枪运动控制器<br/>实时执行轨迹]
+        C2 --> C3[视觉跟踪节点<br/>实时反馈焊缝偏差]
+        C3 --> B4[轨迹修正节点<br/>动态补偿]
+    end
+    
+    %% 数据存储/交互支撑
+    subgraph 支撑层
+        D[工艺数据库<br/>参数服务器Parameter Server] --> B3[初始轨迹生成节点]
+        E[ROS 2 TF树<br/>坐标转换] --> A3 & B1 & B4
+    end

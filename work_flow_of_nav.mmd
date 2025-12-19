@@ -1,0 +1,27 @@
+flowchart TD
+    %% 整体流程主节点
+    start[开始] --> map_init[地图初始化环节]
+    map_init --> nav_prepare[导航准备环节]
+    nav_prepare --> nav_execute[导航执行环节]
+    nav_execute --> nav_success[导航成功]
+
+    %% 地图初始化子流程
+    subgraph map_init
+        A1[感知周边环境] --> A2[实时建图（SLAM）]
+        A2 --> A3[地图数据校准]
+        A3 --> A4[生成可用局部地图]
+    end
+
+    %% 导航准备子流程
+    subgraph nav_prepare
+        B1[接收目的地指令] --> B2[基于局部地图路径规划]
+        B2 --> B3[路径可行性验证]
+        B3 --> B4[生成导航执行方案]
+    end
+
+    %% 导航执行子流程
+    subgraph nav_execute
+        C1[车辆定位匹配] --> C2[实时路径跟踪]
+        C2 --> C3[车辆运动控制]
+        C3 --> C4[到达目的地判定]
+    end
