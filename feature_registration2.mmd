@@ -1,4 +1,11 @@
 flowchart LR
+    %% 样式定义
+    classDef mapData fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#000000,font-weight:500
+    classDef sensorData fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#000000,font-weight:500
+    classDef matching fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#000000,font-weight:500
+    classDef output fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#000000,font-weight:500
+    classDef process fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#000000,font-weight:500
+    
     subgraph T1[高精地图侧-特征预处理]
         %% direction LR
         A["加载高精地图原始数据"] --> A1["提取静态特征要素
@@ -46,3 +53,10 @@ flowchart LR
     %% T1 --> T3
     %% T2 --> T3
     %% T3 --> T4
+    
+    %% 样式应用
+    class T1 mapData
+    class T2 sensorData
+    class T3 matching
+    class T4 output
+    class A,A1,A2,B,B1,B2,B3,C,C1,C2,C3,C4,D,D1,D2 process

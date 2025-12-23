@@ -1,0 +1,74 @@
+flowchart LR
+    %% 样式定义
+    classDef mapData fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#000000,font-weight:500
+    classDef sensorData fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#000000,font-weight:500
+    classDef matching fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#000000,font-weight:500
+    classDef output fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,color:#000000,font-weight:500
+    classDef process fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#000000,font-weight:500
+    
+    %% 1. 传感器数据采集层
+    subgraph A0["传感器数据采集"]
+        A["多传感器数据输入<br/>激光雷达+摄像头+GNSS/IMU"]
+        A1["激光雷达点云数据<br/>3D环境几何信息"]
+        A2["摄像头图像数据<br/>视觉特征与语义信息"]
+        A3["GNSS/IMU数据<br/>初始位姿与运动约束"]
+        A --> A1 & A2 & A3
+    end
+
+    %% 2. 实时建图层
+    subgraph B0["实时建图与定位"]
+        B1["特征提取与匹配<br/>视觉特征点+激光特征点"]
+        B2["帧间位姿估计<br/>视觉里程计+激光里程计"]
+        B3["回环检测<br/>识别已访问区域，消除累积误差"]
+        B1 --> B2 --> B3
+
+        C2["地图点云融合<br/>生成稠密点云地图"]
+        C3["语义信息融合<br/>视觉语义标签映射"]
+        B3 --> C2 --> C3
+    end
+
+    %% 3. 环境理解层
+    %% subgraph D0["环境理解与建模"]
+    %%     D["环境结构解析"]
+    %%     D1["地面平面检测<br/>提取可行驶区域"]
+    %%     D2["障碍物识别<br/>静态/动态障碍物分类"]
+    %%     D3["道路边界提取<br/>车道线/路沿检测"]
+    %%     D --> D1 --> D2 --> D3
+
+    %%     E["拓扑地图构建"]
+    %%     E1["关键节点识别<br/>路口/拐点/地标"]
+    %%     E2["拓扑连接关系<br/>建立节点间连通性"]
+    %%     E3["语义地图生成<br/>可行驶区域+障碍物地图"]
+    %%     D3 --> E --> E1 --> E2 --> E3
+    %% end
+
+    %% 4. 路径规划层
+    subgraph F0["路径规划与导航"]
+        F1["目标点设定"]
+        F2["路径搜索算法<br/>A*/Dijkstra算法"]
+        F3["路径平滑优化<br/>生成可行驶路径"]
+        F1 --> F2 --> F3
+
+        G2["轨迹优化<br/>速度/加速度约束"]
+        G3["控制指令生成<br/>转向/速度控制"]
+        F3 --> G2 --> G3
+    end
+
+    %% 5. 执行控制层
+    %% subgraph H0["执行控制"]
+    %%     H["车辆控制执行"]
+    %%     H1["转向控制<br/>路径跟踪"]
+    %%     H2["速度控制<br/>安全速度规划"]
+    %%     H3["任务完成检测<br/>到达目标点"]
+    %%     G3 --> H --> H1 --> H2 --> H3
+    %% end
+
+    %% 流程衔接
+    %% A2 --> B1
+    %% A3 --> B2
+    
+    %% 样式应用
+    class A0 mapData
+    class B0 sensorData
+    class F0 matching
+    %% class A,A1,A2,A3,B,B1,B2,B3,C,C1,C2,C3,F,F1,F2,F3,G,G1,G2,G3 process

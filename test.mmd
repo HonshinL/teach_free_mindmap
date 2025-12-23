@@ -1,21 +1,40 @@
-flowchart TD
-    subgraph 第一组
-        direction LR
-        A --> B --> C
+flowchart LR
+    %% 定义Subgraph样式：区分不同模块的配色/边框
+    classDef inputStyle fill:#f0f8fb,stroke:#4299e1,stroke-width:2px,rx:8px;
+    classDef mappingStyle fill:#fdf2f8,stroke:#9f7aea,stroke-width:2px,rx:8px;
+    classDef locStyle fill:#eaf6fa,stroke:#38b2ac,stroke-width:2px,rx:8px;
+    classDef loopStyle fill:#faf0f5,stroke:#ed8936,stroke-width:2px,rx:8px;
+    classDef outputStyle fill:#f5f5f5,stroke:#718096,stroke-width:2px,rx:8px;
+
+    %% 1. 数据输入与预处理（精简：合并校准/降噪核心步骤）
+    subgraph 数据输入与预处理["数据输入与预处理"]
+        style 数据输入与预处理 inputStyle
+        A["多传感器数据输入<br/>激光雷达+摄像头+GNSS/IMU+毫米波雷达"]
+        B["时空校准+数据降噪<br/>对齐/标定+动静目标初筛"]
+        A --> B
     end
-    
-    subgraph 第二组
-        direction LR
-        D --> E --> F
+
+    %% 2. 增量式局部建图（精简：合并提取/匹配/优化核心步骤）
+    subgraph 增量式局部建图["增量式局部建图"]
+        style 增量式局部建图 mappingStyle
+        C["静态特征提取<br/>剔除动态目标，保留道路/障碍特征"]
+        D["帧间匹配与地图生成<br/>ICP/NDT拼接+语义融合+闭环优化"]
+        B --> C --> D
     end
-    
-    subgraph 第三组
-        direction LR
-        G --> H --> I
+
+    %% 3. 实时定位计算（精简：合并预测/匹配/修正核心步骤）
+    subgraph 实时定位计算["实时定位计算"]
+        style 实时定位计算 locStyle
+        E["初始位姿预测<br/>GNSS/IMU输出米级初始位姿"]
+        F["位姿精匹配与优化<br/>实时点云匹配局部地图，修正为厘米级位姿"]
+        B --> E --> F
+        D --> F
     end
-    
-    %% 正确连接：使用subgraph内部的节点进行连接
-    %% C --> D
-    %% F --> G
-    
-    第一组 --> 第二组--> 第三组
+
+    %% 5. 结果输出（精简：合并核心输出项）
+    subgraph 结果输出["结果输出"]
+        style 结果输出 outputStyle
+        I["最终结果输出<br/>① 局部语义栅格地图（规划用）<br/>② 厘米级相对定位结果（控制用）"]
+        D --> I
+        F --> I
+    end

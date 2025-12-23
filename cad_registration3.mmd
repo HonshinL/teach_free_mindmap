@@ -1,0 +1,29 @@
+flowchart LR
+    %% 样式定义
+    classDef normal fill:#f8fafc,stroke:#475569,stroke-width:1px,color:#000000,font-weight:500
+    classDef rosNode fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#000000,font-weight:500
+    classDef process fill:#f1f5f9,stroke:#64748b,stroke-width:1px,color:#000000,font-weight:500
+    classDef topic fill:#fef7cd,stroke:#d97706,stroke-width:1px,color:#000000,font-weight:500
+    
+    %% 传感器数据采集
+    Laser["ROS2 Node<br/>激光传感器"] -->|点云数据| B["ROS2订阅话题"]
+    
+    %% 实时感知与轨迹规划ROS2节点
+    subgraph C1["ROS2 Node 轨迹规划"]
+        direction TB
+        B --> E["点云滤波"]
+        E --> G["三维重建"]
+        G --> H["轨迹特征提取"]
+        %% H --> I["实时轨迹规划"]
+        I["实时轨迹规划"]
+        I --> J["轨迹优化"]
+        J --> K["ROS2发布话题"]
+    end
+    
+    %% 下游执行节点
+    K -->|焊接轨迹| Robot["ROS2 Node<br/>机器人<br/>运动控制"]
+    
+    %% 样式应用
+    class Laser,Robot,C1 rosNode
+    class A,B,K topic
+    class E,F,G,J,H,I process

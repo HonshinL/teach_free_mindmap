@@ -1,0 +1,29 @@
+flowchart LR
+    %% 样式定义
+    classDef normal fill:#f8fafc,stroke:#475569,stroke-width:1px,color:#000000,font-weight:500
+    classDef rosNode fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#000000,font-weight:500
+    classDef process fill:#f1f5f9,stroke:#64748b,stroke-width:1px,color:#000000,font-weight:500
+    classDef topic fill:#fef7cd,stroke:#d97706,stroke-width:1px,color:#000000,font-weight:500
+    
+    %% 上游节点
+    Sensor["ROS2 Node<br/>激光传感器"] -->|点云数据| A["ROS2订阅话题"]
+    
+    %% CAD配准ROS2节点
+    subgraph A1["ROS2 Node 位姿计算"]
+        direction TB
+        A --> B["滤波分割"]
+        B --> C["特征提取"]
+        C --> D["粗配准（SVD）"]
+        %% D --> 
+        E["精配准（ICP）"]
+        E --> F["位姿解算"]
+        F --> I["ROS2发布话题"]
+    end
+    
+    %% 下游节点
+    I -->|实际位姿| Control["ROS2 Node<br/>机器人<br/>运动规划"]
+    
+    %% 样式应用
+    class Sensor,Control,A1 rosNode
+    class A,I topic
+    class B,C,D,E,F process
